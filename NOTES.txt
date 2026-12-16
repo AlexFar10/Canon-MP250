@@ -1,0 +1,51 @@
+Canon PIXMA MP250 pe macOS Apple Silicon (arm64 nativ) cu Gutenprint 5.3.5
+- gutenprint-5.3.5.tar.xz : sursa originala (SourceForge, gimp-print)
+- stage/ + ppd/ : build gata, prefix /Library/Printers/Gutenprint
+- install-mp250.sh : sudo bash install-mp250.sh  (instaleaza si adauga imprimanta Canon_MP250)
+Compilare: ./configure --prefix=/Library/Printers/Gutenprint --disable-static --disable-samples --disable-test --without-doc --disable-nls --disable-libgutenprintui2 --without-gimp2 --disable-translated-cups-ppds --disable-cups-ppds ; make CPPFLAGS=-D_DARWIN_C_SOURCE ; make install DESTDIR=...
+Nota: /usr/local e blocat de sandbox-ul CUPS; driverul trebuie sa fie in /Library/Printers.
+PPD generat cu: cups-genppd.5.3 -p ppd bjc-MP250-series (cu STP_DATA_PATH=.../share/gutenprint/5.3/xml)
+
+== Varianta moderna (fara CUPS driver/PPD): pappl-app/ ==
+- pappl-1.4.13.tar.gz : framework PAPPL (github michaelrsweet/pappl). Compilat cu: ./configure --prefix=/Library/Printers/Gutenprint/pappl --disable-shared ; make  (arm64)
+- mp250-app.c : aplicatie proprie PAPPL + libgutenprint (driver bjc-MP250-series). build.sh o compileaza (arm64).
+- Rulare test: ./mp250-app server -o server-port=8631   ; imprimanta: http://localhost:8631/ipp/print/Canon_MP250_series_%28USB%29
+
+== Instalat (16.12.2026): varianta fara driver ==
+- Aplicatia: ~/Library/Application Support/mp250-app/mp250-app, pornita la login de ~/Library/LaunchAgents/local.canon-mp250-app.plist
+- Asculta doar pe localhost:8631 (interfata web: http://localhost:8631). Log: ~/Library/Logs/mp250-app.log
+- In macOS: imprimanta "Canon_MP250_IPP" (IPP Everywhere, fara PPD/driver).
+- Reinstalare: pappl-app/install-pappl-app.sh ; dezinstalare: pappl-app/uninstall-pappl-app.sh
+- Fix important in mp250-app.c: stp JobMode=Job (altfel Canon nu primeste <StartJob> si arunca datele) + PageSize dupa dimensiuni.
+- Aplicatia foloseste libgutenprint din /Library/Printers/Gutenprint -> NU sterge acel folder.
+
+== Scanare (SANE, arm64) ==
+- brew install sane-backends  -> scanerul e "pixma:04A9173A_<serie>" (Canon PIXMA MP250), testat 150 dpi OK.
+- scan/scan-mp250.sh [75|150|300|600] [Color|Gray|Lineart] [pdf|png|jpg]  -> salveaza pe Desktop.
+- scan/airsane/: AirSane 0.4.16 (github SimulPiscator/AirSane), compilat arm64 (brew install cmake; cmake; make).
+  Scop: publica scanerul ca AirScan ca sa apara in Captura imagine / Previzualizare. NEPORNIT inca.
+  Pornire propusa (doar local): airsaned --interface=lo0 --local-scanners-only=true --options-file=... --ignore-list=... --access-file=...
+== Instalat (16.12.2026): AirSane ==
+- ~/Library/Application Support/airsane/airsaned, pornit la login de ~/Library/LaunchAgents/local.airsaned.plist
+- Asculta doar local (127.0.0.1/::1:8090), anuntat prin Bonjour doar pe lo0 -> nu e vizibil in retea.
+- Scanerul apare in Captura imagine / Previzualizare (Fisier > Importa de pe scaner) ca "CANON Canon PIXMA MP250".
+- Reinstalare: scan/airsane/install-airsane.sh ; dezinstalare: scan/airsane/uninstall-airsane.sh ; log: ~/Library/Logs/airsaned.log
+
+== Imprimanta + scaner unite in Setari (16.12.2026) ==
+- PAPPL patch (patches/pappl-dnssd-scan.patch): TXT Bonjour "Scan" din env PAPPL_DNSSD_SCAN=T (setat in plist-ul mp250-app).
+- AirSane patch (patches/airsane-uuid-option.patch): optiune "uuid" in options.conf -> scanerul are acelasi UUID ca imprimanta (2981bda6-e335-35af-731b-17c626fcb473).
+- Coada macOS Canon_MP250_IPP: dnssd://MP250._ipp._tcp.local./?uuid=... + 3 chei in PPD (APICADriver, APScannerUUID, APScannerModulePath=AirScanScanner.app). Refacere: mfp/link-scanner.sh
+- Atentie: UUID-ul imprimantei vine din starea PAPPL (~/Library/Application Support/mp250-app.state). Daca stergi starea, se schimba UUID-ul -> actualizeaza options.conf si ruleaza din nou link-scanner.sh.
+
+- Iconita din bara de meniu dezactivata: patches/pappl-no-status-ui.patch + PAPPL_NO_STATUS_UI=1 in plist-ul mp250-app.
+
+== Nivel cerneala (16.12.2026) ==
+- mp250-app citeste starea Canon (BSCCe din raspunsul IVEC GetStatusResponse, pe USB bulk-IN) cel mult o data pe minut,
+  cand imprimanta nu printeaza, si o publica in IPP: marker-levels / printer-supply / marker-supply-low.
+- Campuri: CIR:CL=..,BK=.. (100/070/040/010/000 sau UK=necunoscut), CTK:<cartus>,<alerta> (LOW, LLOW, EMP, SETZ=detectie oprita).
+  Tabelele vin din driverul Canon cnijfilter (lgmon, seria mp240).
+- patches/pappl-marker-color-multiple.patch: bug PAPPL (cartus tricolor raportat "unknown").
+- tools/canon-status: citeste o data starea bruta de pe USB (doar citire; merge si cu serviciul pornit, cat timp nu printeaza).
+
+- Supply Levels in Setari apare doar daca PPD-ul cozii are *APAirPrint: True (+ PrinterUUID) - adaugat in mfp/link-scanner.sh.
+  Nivelurile ajung in macOS la fiecare printare (CUPS le preia de la mp250-app cand trimite o lucrare).

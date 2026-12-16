@@ -1,0 +1,5 @@
+.DS_Store
+*.o
+pappl-app/pappl-1.4.13/
+scan/airsane/AirSane-*/
+scan/airsane/build/

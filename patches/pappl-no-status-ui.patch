@@ -1,0 +1,11 @@
+--- /dev/fd/12	2026-12-16 14:29:31
++++ pa-src/pappl-1.4.13/pappl/mainloop-subcommands.c	2026-12-16 14:29:06
+@@ -773,7 +773,7 @@
+ #ifdef __APPLE__ // TODO: Implement private/public API for running with UI
+   auditinfo_addr_t	ainfo;		// Information about this process
+ 
+-  if (!getaudit_addr(&ainfo, sizeof(ainfo)) && (ainfo.ai_flags & AU_SESSION_FLAG_HAS_GRAPHIC_ACCESS))
++  if (!getenv("PAPPL_NO_STATUS_UI") && !getaudit_addr(&ainfo, sizeof(ainfo)) && (ainfo.ai_flags & AU_SESSION_FLAG_HAS_GRAPHIC_ACCESS))
+   {
+     // Show menubar extra when running in an ordinary login session.  Since
+     // macOS requires UI code to run on the main thread, run the system object

@@ -1,0 +1,33 @@
+--- /dev/fd/11	2026-12-16 14:26:25
++++ as-src/AirSane-0.4.16/server/optionsfile.h	2026-12-16 14:19:16
+@@ -37,7 +37,7 @@
+   typedef std::vector<std::pair<std::string, std::string>> RawOptions;
+   struct Options
+   {
+-    std::string icon, note;
++    std::string icon, note, uuid;
+     double gray_gamma = 1.0, color_gamma = 1.0;
+     bool synthesize_gray = false;
+     RawOptions sane_options;
+--- /dev/fd/11	2026-12-16 14:26:25
++++ as-src/AirSane-0.4.16/server/optionsfile.cpp	2026-12-16 14:19:16
+@@ -95,6 +95,8 @@
+       if (processedOptions.icon.find('/') != 0)
+         processedOptions.icon = this->path() + processedOptions.icon;
+     }
++    else if (option.first == "uuid")
++      processedOptions.uuid = option.second;
+     else if (option.first == "note" || option.first == "location")
+       processedOptions.note = option.second;
+     else if (option.first == "gray-gamma")
+--- /dev/fd/11	2026-12-16 14:26:25
++++ as-src/AirSane-0.4.16/server/scanner.cpp	2026-12-16 14:19:16
+@@ -481,6 +481,8 @@
+   // Apply device options first so any changes to dependent parameters
+   // are detected during initialization.
+   mDeviceOptions = optionsfile.scannerOptions(p);
++  if (!mDeviceOptions.uuid.empty())
++    mUuid = mDeviceOptions.uuid; // link with printer of same UUID (multifunction device)
+   for (const auto &option : mDeviceOptions.sane_options) {
+     if (opt[option.first].is_null()) {
+       std::clog << "SANE option specified in options file: " << option.first << ", does not exist" << std::endl;

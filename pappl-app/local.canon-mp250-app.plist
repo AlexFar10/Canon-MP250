@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PAPPL_DNSSD_SCAN</key>
+		<string>T</string>
+		<key>PAPPL_NO_STATUS_UI</key>
+		<string>1</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>local.canon-mp250-app</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/USER/Library/Application Support/mp250-app/mp250-app</string>
+		<string>server</string>
+		<string>-o</string>
+		<string>server-port=8631</string>
+		<string>-o</string>
+		<string>listen-hostname=localhost</string>
+		<string>-o</string>
+		<string>log-file=/Users/USER/Library/Logs/mp250-app.log</string>
+		<string>-o</string>
+		<string>log-level=info</string>
+		<string>-o</string>
+		<string>spool-directory=/Users/USER/Library/Application Support/mp250-app/spool</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/USER/Library/Logs/mp250-app.stderr.log</string>
+</dict>
+</plist>

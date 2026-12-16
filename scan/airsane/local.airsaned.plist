@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.airsaned</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/USER/Library/Application Support/airsane/airsaned</string>
+    <string>--interface=lo0</string>
+    <string>--local-scanners-only=true</string>
+    <string>--options-file=/Users/USER/Library/Application Support/airsane/options.conf</string>
+    <string>--ignore-list=/Users/USER/Library/Application Support/airsane/ignore.conf</string>
+    <string>--access-file=/Users/USER/Library/Application Support/airsane/access.conf</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardErrorPath</key><string>/Users/USER/Library/Logs/airsaned.log</string>
+</dict>
+</plist>

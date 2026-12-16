@@ -1,0 +1,11 @@
+--- /dev/fd/11	2026-12-16 14:38:11
++++ pa-src/pappl-1.4.13/pappl/printer-support.c	2026-12-16 14:37:38
+@@ -461,7 +461,7 @@
+ _papplMarkerColorString(
+     pappl_supply_color_t value)		// I - Supply color enumeration value
+ {
+-  if (value >= PAPPL_SUPPLY_COLOR_NO_COLOR && value <= PAPPL_SUPPLY_COLOR_YELLOW)
++  if (value >= PAPPL_SUPPLY_COLOR_NO_COLOR && value <= PAPPL_SUPPLY_COLOR_MULTIPLE)
+     return (pappl_marker_colors[(int)value]);
+   else
+     return ("unknown");

@@ -1,0 +1,20 @@
+--- /dev/fd/11	2026-12-16 14:26:25
++++ pa-src/pappl-1.4.13/pappl/dnssd.c	2026-12-16 14:19:16
+@@ -557,7 +557,7 @@
+   TXTRecordSetValue(&txt, "product", (uint8_t)strlen(product), product);
+   TXTRecordSetValue(&txt, "Fax", 1, "F");
+   TXTRecordSetValue(&txt, "PaperMax", (uint8_t)strlen(papermax), papermax);
+-  TXTRecordSetValue(&txt, "Scan", 1, "F");
++  TXTRecordSetValue(&txt, "Scan", 1, (getenv("PAPPL_DNSSD_SCAN") && *getenv("PAPPL_DNSSD_SCAN") == 'T') ? "T" : "F");
+ 
+   // Register the _printer._tcp (LPD) service type with a port number of 0 to
+   // defend our service name but not actually support LPD...
+@@ -655,7 +655,7 @@
+     TXTRecordSetValue(&txt, "product", (uint8_t)strlen(product), product);
+     TXTRecordSetValue(&txt, "Fax", 1, "F");
+     TXTRecordSetValue(&txt, "PaperMax", (uint8_t)strlen(papermax), papermax);
+-    TXTRecordSetValue(&txt, "Scan", 1, "F");
++    TXTRecordSetValue(&txt, "Scan", 1, (getenv("PAPPL_DNSSD_SCAN") && *getenv("PAPPL_DNSSD_SCAN") == 'T') ? "T" : "F");
+ 
+     if (printer->dns_sd_pdl_ref)
+       DNSServiceRefDeallocate(printer->dns_sd_pdl_ref);
